@@ -8,41 +8,58 @@
 <body>
     <h1>Productos</h1>
     <a href="{{ url_for('productos.nuevo') }}">+ Agregar producto</a>
-
+    &nbsp;|&nbsp;
+    <a href="{{ url_for('productos.nuevo_movimiento') }}">Registrar movimiento</a>
+    &nbsp;|&nbsp;
     <a href="{{ url_for('main.home') }}">← Volver al inicio</a>
     <br><br>
 
     {% if productos|length == 0 %}
         <p>Todavía no tienes productos registrados.</p>
     {% else %}
-       <table border="1">
-    <thead>
-        <tr>
-            <th>Nombre</th>
-            <th>Costo</th>
-            <th>Precio</th>
-            <th>Cantidad</th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
-    <tbody>
-              {% for producto in productos %}
-        <tr>
-            <td>{{ producto.nombre }}</td>
-            <td>${{ producto.costo }}</td>
-            <td>${{ producto.precio }}</td>
-            <td>{{ producto.cantidad }}</td>
-            <td>
-                <a href="{{ url_for('productos.editar', producto_id=producto.id) }}">Editar</a>
-                &nbsp;
-                <form method="POST" action="{{ url_for('productos.eliminar', producto_id=producto.id) }}" style="display:inline;" onsubmit="return confirm('¿Seguro que quieres eliminar este producto?');">
-                    <button type="submit">Eliminar</button>
-                </form>
-            </td>
-        </tr>
-        {% endfor %}   
-    </tbody>
-</table>
+        <input type="text" id="buscador" placeholder="Buscar producto..." onkeyup="filtrarProductos()">
+        <br><br>
+
+        <table border="1" id="tabla-productos">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Costo</th>
+                    <th>Precio</th>
+                    <th>Cantidad</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for producto in productos %}
+                <tr>
+                    <td>{{ producto.nombre }}</td>
+                    <td>${{ producto.costo }}</td>
+                    <td>${{ producto.precio }}</td>
+                    <td>{{ producto.cantidad }}</td>
+                    <td>
+                        <a href="{{ url_for('productos.editar', producto_id=producto.id) }}">Editar</a>
+                        &nbsp;
+                        <form method="POST" action="{{ url_for('productos.eliminar', producto_id=producto.id) }}" style="display:inline;" onsubmit="return confirm('¿Seguro que quieres eliminar este producto?');">
+                            <button type="submit">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     {% endif %}
+
+    <script>
+        function filtrarProductos() {
+            const texto = document.getElementById('buscador').value.toLowerCase();
+            const filas = document.querySelectorAll('#tabla-productos tbody tr');
+
+            filas.forEach(fila => {
+                const nombre = fila.cells[0].textContent.toLowerCase();
+                fila.style.display = nombre.includes(texto) ? '' : 'none';
+            });
+        }
+    </script>
 </body>
 </html>

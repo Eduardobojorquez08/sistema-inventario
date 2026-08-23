@@ -3,14 +3,64 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema de Inventarios</title>
+    <title>Dashboard - Sistema de Inventarios</title>
 </head>
 <body>
+    <h1>{{ negocio.nombre }}</h1>
 
-    <p>Este es el inicio del Sistema de Inventarios.</p>
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <ul>
+            {% for message in messages %}
+                <li>{{ message }}</li>
+            {% endfor %}
+            </ul>
+        {% endif %}
+    {% endwith %}
 
     <a href="{{ url_for('productos.listar') }}">Ver productos</a>
-    <br><br>
+    &nbsp;|&nbsp;
+    <a href="{{ url_for('productos.nuevo_movimiento') }}">Registrar movimiento</a>
+    &nbsp;|&nbsp;
     <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
+
+    <br><br>
+
+    <table border="1">
+        <tr>
+            <td>Total de productos</td>
+            <td>{{ total_productos }}</td>
+        </tr>
+        <tr>
+            <td>Valor del inventario</td>
+            <td>${{ "%.2f"|format(valor_inventario) }}</td>
+        </tr>
+        <tr>
+            <td>Productos con stock bajo</td>
+            <td>{{ productos_stock_bajo|length }}</td>
+        </tr>
+    </table>
+
+    <br>
+
+    {% if productos_stock_bajo|length > 0 %}
+        <h2>Productos con stock bajo</h2>
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Cantidad actual</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for producto in productos_stock_bajo %}
+                <tr>
+                    <td>{{ producto.nombre }}</td>
+                    <td>{{ producto.cantidad }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
 </body>
 </html>

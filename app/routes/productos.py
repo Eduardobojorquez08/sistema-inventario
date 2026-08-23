@@ -86,3 +86,60 @@ def eliminar(producto_id):
         flash(f'Error al eliminar: {str(e)}')
 
     return redirect(url_for('productos.listar'))
+
+@productos_bp.route('/movimientos/nuevo', methods=['GET', 'POST'])
+@login_requerido
+def nuevo_movimiento():
+    usuario_id = session['usuario_id']
+
+    negocio = supabase.table('negocios').select('id').eq('propietario_id', usuario_id).single().execute()
+    negocio_id = negocio.data['id']
+
+    if request.method == 'POST':
+        producto_id = request.form.get('producto_id')
+
+        if not producto_id:
+            flash('Selecciona un producto válido de la lista')
+            return redirect(url_for('productos.nuevo_movimiento'))
+
+        tipo = request.form.get('tipo')
+        cantidad = int(request.form.get('cantidad'))
+        nota = request.form.get('nota')
+
+        try:
+            # Paso 1: obtener la cantidad actual del producto
+            producto = supabase.table('productos').select('cantidad').eq('id', producto_id).single().execute()
+            cantidad_actual = producto.data['cantidad']
+
+            # Paso 2: calcular la nueva cantidad
+            if tipo == 'entrada':
+                nueva_cantidad = cantidad_actual + cantidad
+            else:
+                nueva_cantidad = cantidad_actual - cantidad
+                if nueva_cantidad < 0:
+                    flash('No hay suficiente stock para esta salida')
+                    return redirect(url_for('productos.nuevo_movimiento'))
+
+            # Paso 3: registrar el movimiento
+            supabase.table('movimientos').insert({
+                "producto_id": producto_id,
+                "negocio_id": negocio_id,
+                "tipo": tipo,
+                "cantidad": cantidad,
+                "nota": nota
+            }).execute()
+
+            # Paso 4: actualizar la cantidad del producto
+            supabase.table('productos').update({
+                "cantidad": nueva_cantidad
+            }).eq('id', producto_id).execute()
+
+            flash('Movimiento registrado correctamente')
+            return redirect(url_for('productos.listar'))
+
+        except Exception as e:
+            flash(f'Error al registrar movimiento: {str(e)}')
+            return redirect(url_for('productos.nuevo_movimiento'))
+
+    productos = supabase.table('productos').select('*').eq('negocio_id', negocio_id).order('nombre').execute()
+    return render_template('productos/nuevo_movimiento.html', productos=productos.data)
