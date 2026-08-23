@@ -26,6 +26,7 @@ def registro():
             }).execute()
 
             # Paso 3: iniciar sesión automáticamente
+            session.permanent = True
             session['usuario_id'] = usuario_id
             session['access_token'] = auth_response.session.access_token
 
@@ -49,7 +50,7 @@ def login():
                 "email": email,
                 "password": password
             })
-
+            session.permanent = True
             session['usuario_id'] = auth_response.user.id
             session['access_token'] = auth_response.session.access_token
 

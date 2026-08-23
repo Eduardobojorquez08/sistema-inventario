@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productos - Sistema de Inventarios</title>
+</head>
+<body>
+    <h1>Productos</h1>
+    <a href="{{ url_for('productos.nuevo') }}">+ Agregar producto</a>
+
+    <a href="{{ url_for('main.home') }}">← Volver al inicio</a>
+    <br><br>
+
+    {% if productos|length == 0 %}
+        <p>Todavía no tienes productos registrados.</p>
+    {% else %}
+       <table border="1">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Costo</th>
+            <th>Precio</th>
+            <th>Cantidad</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+              {% for producto in productos %}
+        <tr>
+            <td>{{ producto.nombre }}</td>
+            <td>${{ producto.costo }}</td>
+            <td>${{ producto.precio }}</td>
+            <td>{{ producto.cantidad }}</td>
+            <td>
+                <a href="{{ url_for('productos.editar', producto_id=producto.id) }}">Editar</a>
+                &nbsp;
+                <form method="POST" action="{{ url_for('productos.eliminar', producto_id=producto.id) }}" style="display:inline;" onsubmit="return confirm('¿Seguro que quieres eliminar este producto?');">
+                    <button type="submit">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}   
+    </tbody>
+</table>
+    {% endif %}
+</body>
+</html>
