@@ -1,6 +1,8 @@
-from flask import Blueprint, render_template, session, request, redirect, url_for, flash
+from flask import Blueprint, render_template, session, request, redirect, url_for, flash, send_file
 from app.models.supabase_client import supabase
 from app.utils import login_requerido
+import openpyxl
+from io import BytesIO
 
 productos_bp = Blueprint('productos', __name__)
 
@@ -27,6 +29,7 @@ def nuevo():
 
     if request.method == 'POST':
         nombre = request.form.get('nombre')
+        codigo_barras = request.form.get('codigo_barras') or None
         costo = request.form.get('costo') or 0
         precio = request.form.get('precio')
         cantidad = request.form.get('cantidad') or 0
@@ -35,6 +38,7 @@ def nuevo():
             supabase.table('productos').insert({
                 "negocio_id": negocio_id,
                 "nombre": nombre,
+                "codigo_barras": codigo_barras,
                 "costo": costo,
                 "precio": precio,
                 "cantidad": cantidad
@@ -54,6 +58,7 @@ def nuevo():
 def editar(producto_id):
     if request.method == 'POST':
         nombre = request.form.get('nombre')
+        codigo_barras = request.form.get('codigo_barras') or None
         costo = request.form.get('costo') or 0
         precio = request.form.get('precio')
         cantidad = request.form.get('cantidad') or 0
@@ -61,6 +66,7 @@ def editar(producto_id):
         try:
             supabase.table('productos').update({
                 "nombre": nombre,
+                "codigo_barras": codigo_barras,
                 "costo": costo,
                 "precio": precio,
                 "cantidad": cantidad
@@ -107,11 +113,11 @@ def nuevo_movimiento():
         nota = request.form.get('nota')
 
         try:
-            # Paso 1: obtener la cantidad actual del producto
+            # obtener la cantidad actual del producto
             producto = supabase.table('productos').select('cantidad').eq('id', producto_id).single().execute()
             cantidad_actual = producto.data['cantidad']
 
-            # Paso 2: calcular la nueva cantidad
+            # calcular la nueva cantidad
             if tipo == 'entrada':
                 nueva_cantidad = cantidad_actual + cantidad
             else:
@@ -120,7 +126,7 @@ def nuevo_movimiento():
                     flash('No hay suficiente stock para esta salida')
                     return redirect(url_for('productos.nuevo_movimiento'))
 
-            # Paso 3: registrar el movimiento
+            # registrar el movimiento
             supabase.table('movimientos').insert({
                 "producto_id": producto_id,
                 "negocio_id": negocio_id,
@@ -129,7 +135,7 @@ def nuevo_movimiento():
                 "nota": nota
             }).execute()
 
-            # Paso 4: actualizar la cantidad del producto
+            # actualizar la cantidad del producto
             supabase.table('productos').update({
                 "cantidad": nueva_cantidad
             }).eq('id', producto_id).execute()
@@ -143,3 +149,41 @@ def nuevo_movimiento():
 
     productos = supabase.table('productos').select('*').eq('negocio_id', negocio_id).order('nombre').execute()
     return render_template('productos/nuevo_movimiento.html', productos=productos.data)
+
+@productos_bp.route('/productos/exportar')
+@login_requerido
+def exportar():
+    usuario_id = session['usuario_id']
+
+    negocio = supabase.table('negocios').select('id').eq('propietario_id', usuario_id).single().execute()
+    negocio_id = negocio.data['id']
+
+    productos = supabase.table('productos').select('*').eq('negocio_id', negocio_id).order('nombre').execute()
+
+    
+    libro = openpyxl.Workbook()
+    hoja = libro.active
+    hoja.title = "Productos"
+
+  
+    hoja.append(["Nombre", "Costo", "Precio", "Cantidad"])
+
+
+    for producto in productos.data:
+        hoja.append([
+            producto['nombre'],
+            producto['costo'],
+            producto['precio'],
+            producto['cantidad']
+        ])
+
+    archivo_en_memoria = BytesIO()
+    libro.save(archivo_en_memoria)
+    archivo_en_memoria.seek(0)
+
+    return send_file(
+        archivo_en_memoria,
+        as_attachment=True,
+        download_name='productos.xlsx',
+        mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )

@@ -11,6 +11,7 @@
     &nbsp;|&nbsp;
     <a href="{{ url_for('productos.nuevo_movimiento') }}">Registrar movimiento</a>
     &nbsp;|&nbsp;
+    <a href="{{ url_for('productos.exportar') }}">Exportar a Excel</a>
     <a href="{{ url_for('main.home') }}">← Volver al inicio</a>
     <br><br>
 
@@ -20,46 +21,76 @@
         <input type="text" id="buscador" placeholder="Buscar producto..." onkeyup="filtrarProductos()">
         <br><br>
 
+        <input type="text" id="buscador" placeholder="Buscar producto..." onkeyup="filtrarProductos()">
+        <button onclick="ordenarPorCantidad()" id="boton-orden">Ordenar: menor a mayor stock</button>
+        <br><br>
+
         <table border="1" id="tabla-productos">
-            <thead>
-                <tr>
-                    <th>Nombre</th>
-                    <th>Costo</th>
-                    <th>Precio</th>
-                    <th>Cantidad</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for producto in productos %}
-                <tr>
-                    <td>{{ producto.nombre }}</td>
-                    <td>${{ producto.costo }}</td>
-                    <td>${{ producto.precio }}</td>
-                    <td>{{ producto.cantidad }}</td>
-                    <td>
-                        <a href="{{ url_for('productos.editar', producto_id=producto.id) }}">Editar</a>
-                        &nbsp;
-                        <form method="POST" action="{{ url_for('productos.eliminar', producto_id=producto.id) }}" style="display:inline;" onsubmit="return confirm('¿Seguro que quieres eliminar este producto?');">
-                            <button type="submit">Eliminar</button>
-                        </form>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+    <thead>
+    <tr>
+        <th>Nombre</th>
+        <th>Código de barras</th>
+        <th>Costo</th>
+        <th>Precio</th>
+        <th>Cantidad</th>
+        <th>Acciones</th>
+    </tr>
+</thead>
+    <tbody>
+        {% for producto in productos %}
+        <tr>
+            <td>{{ producto.nombre }}</td>
+            <td>{{ producto.codigo_barras or '—' }}</td>
+            <td>${{ producto.costo }}</td>
+            <td>${{ producto.precio }}</td>
+            <td>{{ producto.cantidad }}</td>
+            <td>
+                <a href="{{ url_for('productos.editar', producto_id=producto.id) }}">Editar</a>
+                &nbsp;
+                <form method="POST" action="{{ url_for('productos.eliminar', producto_id=producto.id) }}" style="display:inline;" onsubmit="return confirm('¿Seguro que quieres eliminar este producto?');">
+                    <button type="submit">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
     {% endif %}
 
     <script>
-        function filtrarProductos() {
-            const texto = document.getElementById('buscador').value.toLowerCase();
-            const filas = document.querySelectorAll('#tabla-productos tbody tr');
+    function filtrarProductos() {
+        const texto = document.getElementById('buscador').value.toLowerCase();
+        const filas = document.querySelectorAll('#tabla-productos tbody tr');
 
-            filas.forEach(fila => {
-                const nombre = fila.cells[0].textContent.toLowerCase();
-                fila.style.display = nombre.includes(texto) ? '' : 'none';
-            });
+        filas.forEach(fila => {
+            const nombre = fila.cells[0].textContent.toLowerCase();
+            fila.style.display = nombre.includes(texto) ? '' : 'none';
+        });
+    }
+
+    let ordenAscendente = true;
+
+    function ordenarPorCantidad() {
+        const tbody = document.querySelector('#tabla-productos tbody');
+        const filas = Array.from(tbody.querySelectorAll('tr'));
+
+        filas.sort((filaA, filaB) => {
+            const cantidadA = parseInt(filaA.cells[4].textContent);
+            const cantidadB = parseInt(filaB.cells[4].textContent);
+            return ordenAscendente ? cantidadA - cantidadB : cantidadB - cantidadA;
+        });
+
+        filas.forEach(fila => tbody.appendChild(fila));
+
+        const boton = document.getElementById('boton-orden');
+        if (ordenAscendente) {
+            boton.textContent = 'Ordenar: mayor a menor stock';
+        } else {
+            boton.textContent = 'Ordenar: menor a mayor stock';
         }
-    </script>
+
+        ordenAscendente = !ordenAscendente;
+    }
+</script>
 </body>
 </html>

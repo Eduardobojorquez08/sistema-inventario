@@ -26,6 +26,10 @@
         <input type="text" id="nombre" name="nombre" value="{{ producto.nombre }}" required>
         <br><br>
 
+        <label for="codigo_barras">Código de barras</label>
+        <input type="text" id="codigo_barras" name="codigo_barras" value="{{ producto.codigo_barras or '' }}">
+        <br><br>
+        
         <label for="costo">Costo</label>
         <input type="number" id="costo" name="costo" step="0.01" min="0" value="{{ producto.costo }}">
         <br><br>
