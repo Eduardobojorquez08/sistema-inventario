@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block titulo %}Etiqueta - {{ producto.nombre }}{% endblock %}
+
+{% block contenido %}
+
+<div class="d-flex align-items-center gap-3 mb-4 no-imprimir">
+    <a href="{{ url_for('productos.listar') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <h2 class="fw-bold mb-0">Etiqueta de producto</h2>
+</div>
+
+<div class="tarjeta text-center" style="max-width: 380px;">
+    <div class="fw-bold fs-5 mb-1">{{ producto.nombre }}</div>
+    <div class="texto-secundario small mb-3">${{ producto.precio }}</div>
+
+    <div style="background: #fff; padding: 14px; border-radius: 10px;">
+        <img src="{{ url_for('productos.barcode_svg', producto_id=producto.id) }}" alt="Código de barras" style="width: 100%; display: block;">
+    </div>
+
+    <div class="texto-secundario small mt-2">{{ producto.codigo_barras }}</div>
+
+    <button onclick="window.print()" class="btn btn-negro w-100 mt-4 no-imprimir">
+        <i class="bi bi-printer me-1"></i>Imprimir etiqueta
+    </button>
+</div>
+
+{% endblock %}

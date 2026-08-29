@@ -20,7 +20,13 @@
 
         <div class="mb-3">
             <label for="codigo_barras" class="form-label">Código de barras <span class="texto-secundario">(opcional)</span></label>
-            <input type="text" id="codigo_barras" name="codigo_barras" class="form-control">
+            <div class="input-group">
+                <input type="text" id="codigo_barras" name="codigo_barras" class="form-control">
+                <button type="button" class="btn btn-outline-secondary" onclick="generarCodigoAutomatico()">
+                    <i class="bi bi-upc-scan me-1"></i>Generar
+                </button>
+            </div>
+            <div class="form-text texto-secundario">Si no tienes uno, genera uno automático para poder imprimir su etiqueta.</div>
         </div>
 
         <div class="row g-3 mb-3">
@@ -57,5 +63,11 @@
         </div>
     </form>
 </div>
+
+<script>
+function generarCodigoAutomatico() {
+    document.getElementById('codigo_barras').value = Date.now().toString();
+}
+</script>
 
 {% endblock %}

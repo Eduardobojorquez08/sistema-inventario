@@ -77,6 +77,9 @@
                             {% endif %}
                         </td>
                         <td class="text-end pe-4">
+                            <a href="{{ url_for('productos.etiqueta', producto_id=producto.id) }}" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-upc"></i>
+                            </a>
                             <a href="{{ url_for('productos.editar', producto_id=producto.id) }}" class="btn btn-outline-secondary btn-sm">
                                 <i class="bi bi-pencil"></i>
                             </a>

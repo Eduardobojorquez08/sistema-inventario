@@ -1,9 +1,11 @@
-from flask import Blueprint, render_template, session, request, redirect, url_for, flash, send_file
+from flask import Blueprint, render_template, session, request, redirect, url_for, flash, send_file, Response
 from app.models.supabase_client import supabase
 from app.utils import login_requerido
 import openpyxl
 from io import BytesIO
 from datetime import datetime, timedelta
+import barcode
+from barcode.writer import SVGWriter
 
 
 productos_bp = Blueprint('productos', __name__)
@@ -248,3 +250,33 @@ def historial():
         fecha_inicio_input=fecha_inicio_input,
         fecha_fin_input=fecha_fin_input
     )
+
+
+@productos_bp.route('/productos/<producto_id>/barcode.svg')
+@login_requerido
+def barcode_svg(producto_id):
+    producto = supabase.table('productos').select('codigo_barras').eq('id', producto_id).single().execute()
+    codigo = producto.data.get('codigo_barras')
+
+    if not codigo:
+        return '', 404
+
+    buffer = BytesIO()
+    Code128 = barcode.get_barcode_class('code128')
+    codigo_generado = Code128(codigo, writer=SVGWriter())
+    codigo_generado.write(buffer, options={"write_text": False, "module_height": 15})
+    buffer.seek(0)
+
+    return Response(buffer.getvalue(), mimetype='image/svg+xml')
+
+
+@productos_bp.route('/productos/<producto_id>/etiqueta')
+@login_requerido
+def etiqueta(producto_id):
+    producto = supabase.table('productos').select('*').eq('id', producto_id).single().execute()
+
+    if not producto.data.get('codigo_barras'):
+        flash('Este producto no tiene código de barras. Agrégale uno desde "Editar" antes de generar la etiqueta.')
+        return redirect(url_for('productos.editar', producto_id=producto_id))
+
+    return render_template('productos/etiqueta.html', producto=producto.data)

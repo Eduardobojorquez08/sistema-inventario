@@ -287,3 +287,22 @@ a { color: inherit; }
    ICONOS DE NAVEGACIÓN (sidebar/offcanvas)
    ============================================ */
 .bi { vertical-align: -1px; }
+
+/* ============================================
+   IMPRESIÓN (etiquetas de código de barras)
+   ============================================ */
+@media print {
+  .sidebar, .navbar-mobile, .no-imprimir {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+  .flex-grow-1 {
+    padding: 0 !important;
+  }
+  .tarjeta {
+    border: none !important;
+    box-shadow: none !important;
+  }
+}
