@@ -195,6 +195,20 @@ a { color: inherit; }
 .punto-bien { background-color: var(--color-verde); }
 .punto-bajo { background-color: var(--color-rojo); }
 
+/* Etiqueta de texto junto al punto (Bajo / Bien) */
+.etiqueta-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 20px;
+}
+.etiqueta-estado.bien { color: var(--color-verde); background: var(--color-verde-dim); }
+.etiqueta-estado.bajo { color: var(--color-rojo);  background: var(--color-rojo-dim); }
+.etiqueta-estado .punto-estado { width: 6px; height: 6px; }
+
 /* ============================================
    BOTONES
    ============================================ */
@@ -250,6 +264,10 @@ a { color: inherit; }
 .table > :not(caption) > * > * {
   background-color: transparent;
   border-color: var(--color-borde);
+  color: var(--color-texto);
+}
+.table-hover > tbody > tr:hover > * {
+  background-color: var(--color-superficie-2);
   color: var(--color-texto);
 }
 .border-bottom {

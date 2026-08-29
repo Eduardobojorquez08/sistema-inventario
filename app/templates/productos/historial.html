@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block titulo %}Historial - Sistema de Inventarios{% endblock %}
+
+{% block contenido %}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <h2 class="fw-bold mb-0">Historial</h2>
+</div>
+
+<!-- Tabs Ventas / Entradas -->
+<div class="d-flex gap-2 mb-4">
+    <a href="{{ url_for('productos.historial', tipo='salida', desde=fecha_inicio_input, hasta=fecha_fin_input) }}"
+       class="btn btn-sm {{ 'btn-negro' if tipo == 'salida' else 'btn-outline-secondary' }}">
+        <i class="bi bi-arrow-down-left me-1"></i>Ventas
+    </a>
+    <a href="{{ url_for('productos.historial', tipo='entrada', desde=fecha_inicio_input, hasta=fecha_fin_input) }}"
+       class="btn btn-sm {{ 'btn-negro' if tipo == 'entrada' else 'btn-outline-secondary' }}">
+        <i class="bi bi-arrow-up-right me-1"></i>Entradas
+    </a>
+</div>
+
+<!-- Filtro de fechas -->
+<div class="tarjeta mb-4">
+    <form method="GET" class="row g-2 align-items-end">
+        <input type="hidden" name="tipo" value="{{ tipo }}">
+        <div class="col-auto">
+            <label for="desde" class="form-label small texto-secundario">Desde</label>
+            <input type="date" id="desde" name="desde" class="form-control form-control-sm" value="{{ fecha_inicio_input }}">
+        </div>
+        <div class="col-auto">
+            <label for="hasta" class="form-label small texto-secundario">Hasta</label>
+            <input type="date" id="hasta" name="hasta" class="form-control form-control-sm" value="{{ fecha_fin_input }}">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-negro btn-sm">Ver</button>
+        </div>
+    </form>
+</div>
+
+<!-- Resumen -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="tarjeta">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="texto-secundario small">
+                    {% if tipo == 'salida' %}Total de ventas{% else %}Total de entradas{% endif %}
+                </div>
+                <div class="badge-icono azul"><i class="bi bi-arrow-left-right"></i></div>
+            </div>
+            <div class="fs-2 fw-bold">{{ total_movimientos }}</div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="tarjeta-oscura">
+            <div class="d-flex justify-content-between align-items-start mb-3" style="position: relative; z-index: 1;">
+                <div class="texto-secundario small">Piezas movidas</div>
+                <div class="badge-icono verde" style="position: relative; z-index: 1;"><i class="bi bi-box-seam"></i></div>
+            </div>
+            <div class="fs-2 fw-bold" style="position: relative; z-index: 1;">{{ total_piezas }}</div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="tarjeta">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="texto-secundario small">
+                    {% if tipo == 'salida' %}Más vendido{% else %}Más recibido{% endif %}
+                </div>
+                <div class="badge-icono morado"><i class="bi bi-star"></i></div>
+            </div>
+            <div class="fs-5 fw-bold text-truncate">{{ producto_top }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla -->
+{% if movimientos|length == 0 %}
+    <div class="tarjeta text-center py-5">
+        <i class="bi bi-clock-history fs-1 texto-secundario mb-3 d-block"></i>
+        <p class="texto-secundario mb-0">No hay movimientos en este periodo.</p>
+    </div>
+{% else %}
+    <div class="tarjeta p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="texto-secundario small fw-normal ps-4">Fecha</th>
+                        <th class="texto-secundario small fw-normal">Producto</th>
+                        <th class="texto-secundario small fw-normal">Cantidad</th>
+                        <th class="texto-secundario small fw-normal pe-4">Nota</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for movimiento in movimientos %}
+                    <tr>
+                        <td class="ps-4 texto-secundario">{{ movimiento.created_at[:10] }}</td>
+                        <td class="fw-semibold">
+                            {% if movimiento.productos %}
+                                {{ movimiento.productos.nombre }}
+                            {% else %}
+                                <span class="texto-secundario">Producto eliminado</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if tipo == 'salida' %}
+                                <span class="etiqueta-estado bajo">−{{ movimiento.cantidad }}</span>
+                            {% else %}
+                                <span class="etiqueta-estado bien">+{{ movimiento.cantidad }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="texto-secundario pe-4">{{ movimiento.nota or '—' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}
+
+{% endblock %}

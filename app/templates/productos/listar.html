@@ -59,12 +59,14 @@
                         <td>${{ producto.costo }}</td>
                         <td>${{ producto.precio }}</td>
                         <td>
-                            {% if producto.cantidad == 0 %}
-                                <span class="punto-estado punto-bajo me-2"></span>
-                            {% else %}
-                                <span class="punto-estado punto-bien me-2"></span>
-                            {% endif %}
-                            {{ producto.cantidad }}
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-semibold">{{ producto.cantidad }}</span>
+                                {% if producto.cantidad <= negocio.umbral_stock_bajo %}
+                                    <span class="etiqueta-estado bajo"><span class="punto-estado punto-bajo"></span>Bajo</span>
+                                {% else %}
+                                    <span class="etiqueta-estado bien"><span class="punto-estado punto-bien"></span>Bien</span>
+                                {% endif %}
+                            </div>
                         </td>
                         <td class="text-end pe-4">
                             <a href="{{ url_for('productos.editar', producto_id=producto.id) }}" class="btn btn-outline-secondary btn-sm">
@@ -103,8 +105,8 @@ function ordenarPorCantidad() {
     const filas = Array.from(tbody.querySelectorAll('tr'));
 
     filas.sort((filaA, filaB) => {
-        const cantidadA = parseInt(filaA.cells[4].textContent);
-        const cantidadB = parseInt(filaB.cells[4].textContent);
+        const cantidadA = parseInt(filaA.cells[4].querySelector('.fw-semibold').textContent);
+        const cantidadB = parseInt(filaB.cells[4].querySelector('.fw-semibold').textContent);
         return ordenAscendente ? cantidadA - cantidadB : cantidadB - cantidadA;
     });
 

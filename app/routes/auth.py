@@ -25,10 +25,11 @@ def registro():
                 "nombre": nombre_negocio
             }).execute()
 
-            # Paso 3: iniciar sesión automáticamente
             session.permanent = True
-            session['usuario_id'] = usuario_id
+            session['usuario_id'] = auth_response.user.id
             session['access_token'] = auth_response.session.access_token
+            session['refresh_token'] = auth_response.session.refresh_token
+            session['expires_at'] = auth_response.session.expires_at
 
             flash('¡Cuenta creada! Bienvenido a tu sistema de inventarios.')
             return redirect(url_for('main.home'))
@@ -53,6 +54,8 @@ def login():
             session.permanent = True
             session['usuario_id'] = auth_response.user.id
             session['access_token'] = auth_response.session.access_token
+            session['refresh_token'] = auth_response.session.refresh_token
+            session['expires_at'] = auth_response.session.expires_at
 
             return redirect(url_for('main.home'))
 
@@ -67,3 +70,4 @@ def logout():
     session.clear()
     flash('Sesión cerrada correctamente')
     return redirect(url_for('auth.login'))
+

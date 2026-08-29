@@ -3,6 +3,10 @@ from app.models.supabase_client import supabase
 from app.utils import login_requerido
 import openpyxl
 from io import BytesIO
+from datetime import datetime, timedelta
+
+
+
 
 productos_bp = Blueprint('productos', __name__)
 
@@ -185,4 +189,50 @@ def exportar():
         as_attachment=True,
         download_name='productos.xlsx',
         mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
+
+@productos_bp.route('/movimientos/historial')
+@login_requerido
+def historial():
+    usuario_id = session['usuario_id']
+
+    negocio = supabase.table('negocios').select('id').eq('propietario_id', usuario_id).single().execute()
+    negocio_id = negocio.data['id']
+
+    tipo = request.args.get('tipo', 'salida')  # 'salida' = Ventas, 'entrada' = Entradas
+
+    hoy = datetime.now().date()
+    fecha_inicio_input = request.args.get('desde') or (hoy - timedelta(days=30)).isoformat()
+    fecha_fin_input = request.args.get('hasta') or hoy.isoformat()
+
+    movimientos = supabase.table('movimientos') \
+        .select('*, productos(nombre)') \
+        .eq('negocio_id', negocio_id) \
+        .eq('tipo', tipo) \
+        .gte('created_at', fecha_inicio_input) \
+        .lte('created_at', fecha_fin_input + 'T23:59:59') \
+        .order('created_at', desc=True) \
+        .execute()
+
+    lista = movimientos.data
+
+    total_movimientos = len(lista)
+    total_piezas = sum(m['cantidad'] for m in lista)
+
+    conteo_por_producto = {}
+    for m in lista:
+        nombre = m['productos']['nombre'] if m.get('productos') else 'Producto eliminado'
+        conteo_por_producto[nombre] = conteo_por_producto.get(nombre, 0) + m['cantidad']
+
+    producto_top = max(conteo_por_producto, key=conteo_por_producto.get) if conteo_por_producto else '—'
+
+    return render_template(
+        'productos/historial.html',
+        movimientos=lista,
+        tipo=tipo,
+        total_movimientos=total_movimientos,
+        total_piezas=total_piezas,
+        producto_top=producto_top,
+        fecha_inicio_input=fecha_inicio_input,
+        fecha_fin_input=fecha_fin_input
     )
