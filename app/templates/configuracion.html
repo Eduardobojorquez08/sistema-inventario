@@ -1,38 +1,33 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Configuración - Sistema de Inventarios</title>
-</head>
-<body>
-    <h1>Configuración</h1>
+{% extends "base.html" %}
 
-    <a href="{{ url_for('main.home') }}">← Volver al inicio</a>
-    <br><br>
+{% block titulo %}Configuración - Sistema de Inventarios{% endblock %}
 
-    {% with messages = get_flashed_messages() %}
-        {% if messages %}
-            <ul>
-            {% for message in messages %}
-                <li>{{ message }}</li>
-            {% endfor %}
-            </ul>
-        {% endif %}
-    {% endwith %}
+{% block contenido %}
 
+<div class="d-flex align-items-center gap-3 mb-4">
+    <a href="{{ url_for('main.home') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <h2 class="fw-bold mb-0">Configuración</h2>
+</div>
+
+<div class="tarjeta" style="max-width: 560px;">
     <form method="POST">
-        <label for="nombre">Nombre del negocio</label>
-        <input type="text" id="nombre" name="nombre" value="{{ negocio.nombre }}" required>
-        <br><br>
+        <div class="mb-3">
+            <label for="nombre" class="form-label">Nombre del negocio</label>
+            <input type="text" id="nombre" name="nombre" class="form-control" value="{{ negocio.nombre }}" required>
+        </div>
 
-        <label for="umbral_stock_bajo">Canridad de stock bajo</label>
-        <input type="number" id="umbral_stock_bajo" name="umbral_stock_bajo" min="0" value="{{ negocio.umbral_stock_bajo }}" required>
-        <br>
-        <small>Cuando un producto tenga esta cantidad o menos, aparecerá en las alertas del dashboard.</small>
-        <br><br>
+        <div class="mb-2">
+            <label for="umbral_stock_bajo" class="form-label">Cantidad de stock bajo</label>
+            <input type="number" id="umbral_stock_bajo" name="umbral_stock_bajo" class="form-control" min="0" value="{{ negocio.umbral_stock_bajo }}" required>
+        </div>
+        <p class="texto-secundario small mb-4">Cuando un producto tenga esta cantidad o menos, aparecerá en las alertas del dashboard.</p>
 
-        <button type="submit">Guardar cambios</button>
+        <button type="submit" class="btn btn-negro">
+            <i class="bi bi-check-lg me-1"></i>Guardar cambios
+        </button>
     </form>
-</body>
-</html>
+</div>
+
+{% endblock %}

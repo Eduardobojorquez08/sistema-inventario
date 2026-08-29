@@ -1,0 +1,271 @@
+/* ============================================
+   SISTEMA DE INVENTARIOS - TEMA DARK
+   ============================================ */
+
+:root {
+  /* Fondos */
+  --color-fondo: #0A0A0C;
+  --color-superficie: #16161A;
+  --color-superficie-2: #1D1D22;
+  --color-borde: rgba(255, 255, 255, 0.08);
+
+  /* Texto */
+  --color-texto: #F2F2F3;
+  --color-texto-secundario: #8C8C94;
+
+  /* Acentos */
+  --color-azul: #5B8DEF;
+  --color-azul-dim: rgba(91, 141, 239, 0.14);
+  --color-verde: #34D399;
+  --color-verde-dim: rgba(52, 211, 153, 0.14);
+  --color-rojo: #F87171;
+  --color-rojo-dim: rgba(248, 113, 113, 0.14);
+  --color-amarillo: #FBBF24;
+  --color-amarillo-dim: rgba(251, 191, 36, 0.14);
+  --color-morado: #A78BFA;
+  --color-morado-dim: rgba(167, 139, 250, 0.14);
+}
+
+body {
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+a { color: inherit; }
+
+/* ============================================
+   SIDEBAR (desktop)
+   ============================================ */
+.sidebar {
+  width: 240px;
+  min-height: 100vh;
+  background-color: #0E0E11;
+  border-right: 1px solid var(--color-borde);
+  padding: 24px 20px;
+  display: none;
+  flex-direction: column;
+}
+
+.sidebar span.fw-bold {
+  color: var(--color-texto);
+}
+
+.sidebar a {
+  color: var(--color-texto-secundario) !important;
+  padding: 10px 12px;
+  border-radius: 10px;
+  transition: background-color .15s, color .15s;
+}
+
+.sidebar a:hover {
+  background-color: var(--color-superficie-2);
+  color: var(--color-texto) !important;
+}
+
+.sidebar a.text-danger {
+  color: var(--color-rojo) !important;
+}
+
+@media (min-width: 768px) {
+  .sidebar { display: flex; }
+}
+
+/* ============================================
+   NAVBAR MOBILE
+   ============================================ */
+.navbar-mobile {
+  background-color: var(--color-superficie);
+  border-color: var(--color-borde) !important;
+}
+
+.navbar-mobile .navbar-brand {
+  color: var(--color-texto);
+}
+
+.navbar-mobile .navbar-toggler {
+  border: none;
+  color: var(--color-texto);
+}
+
+@media (min-width: 768px) {
+  .navbar-mobile { display: none; }
+}
+
+/* Offcanvas menu (mobile) */
+.offcanvas {
+  background-color: var(--color-superficie);
+  color: var(--color-texto);
+}
+
+.offcanvas-header {
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.offcanvas a {
+  color: var(--color-texto-secundario) !important;
+}
+
+.offcanvas a:hover {
+  color: var(--color-texto) !important;
+}
+
+.offcanvas a.text-danger {
+  color: var(--color-rojo) !important;
+}
+
+.btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* ============================================
+   TARJETAS
+   ============================================ */
+.tarjeta {
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.tarjeta-oscura {
+  background-color: var(--color-superficie-2);
+  border: 1px solid var(--color-borde);
+  border-radius: 16px;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.tarjeta-oscura::before {
+  content: "";
+  position: absolute;
+  top: -40%;
+  right: -20%;
+  width: 180px;
+  height: 180px;
+  background: radial-gradient(circle, var(--color-azul-dim), transparent 70%);
+  pointer-events: none;
+}
+
+.texto-secundario {
+  color: var(--color-texto-secundario) !important;
+}
+
+/* Badge de icono en tarjetas (estilo dashboard) */
+.badge-icono {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 15px;
+}
+
+.badge-icono.azul   { background: var(--color-azul-dim);    color: var(--color-azul); }
+.badge-icono.verde  { background: var(--color-verde-dim);   color: var(--color-verde); }
+.badge-icono.rojo   { background: var(--color-rojo-dim);    color: var(--color-rojo); }
+.badge-icono.amber  { background: var(--color-amarillo-dim);color: var(--color-amarillo); }
+.badge-icono.morado { background: var(--color-morado-dim);  color: var(--color-morado); }
+
+/* Pastilla de variación (▲ / ▼) */
+.delta {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.delta.up   { color: var(--color-verde); background: var(--color-verde-dim); }
+.delta.down { color: var(--color-rojo);  background: var(--color-rojo-dim); }
+
+/* ============================================
+   PUNTOS DE ESTADO (stock)
+   ============================================ */
+.punto-estado {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.punto-bien { background-color: var(--color-verde); }
+.punto-bajo { background-color: var(--color-rojo); }
+
+/* ============================================
+   BOTONES
+   ============================================ */
+.btn-negro {
+  background-color: var(--color-azul);
+  border: none;
+  color: #fff;
+  font-weight: 600;
+}
+.btn-negro:hover {
+  background-color: #4776D6;
+  color: #fff;
+}
+
+.btn-outline-secondary {
+  border-color: var(--color-borde);
+  color: var(--color-texto-secundario);
+}
+.btn-outline-secondary:hover {
+  background-color: var(--color-superficie-2);
+  color: var(--color-texto);
+}
+
+/* ============================================
+   FORMULARIOS (Bootstrap overrides)
+   ============================================ */
+.form-control,
+.form-select {
+  background-color: var(--color-superficie-2);
+  border: 1px solid var(--color-borde);
+  color: var(--color-texto);
+}
+.form-control:focus,
+.form-select:focus {
+  background-color: var(--color-superficie-2);
+  border-color: var(--color-azul);
+  color: var(--color-texto);
+  box-shadow: 0 0 0 0.2rem var(--color-azul-dim);
+}
+.form-control::placeholder {
+  color: var(--color-texto-secundario);
+}
+.form-label {
+  color: var(--color-texto-secundario);
+}
+
+/* ============================================
+   TABLAS
+   ============================================ */
+.table {
+  color: var(--color-texto);
+}
+.table > :not(caption) > * > * {
+  background-color: transparent;
+  border-color: var(--color-borde);
+  color: var(--color-texto);
+}
+.border-bottom {
+  border-color: var(--color-borde) !important;
+}
+
+/* ============================================
+   ALERTAS
+   ============================================ */
+.alert-light {
+  background-color: var(--color-superficie-2);
+  border-color: var(--color-borde);
+  color: var(--color-texto);
+}
+
+/* ============================================
+   ICONOS DE NAVEGACIÓN (sidebar/offcanvas)
+   ============================================ */
+.bi { vertical-align: -1px; }

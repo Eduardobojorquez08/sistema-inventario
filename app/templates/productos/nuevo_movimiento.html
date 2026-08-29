@@ -1,57 +1,65 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registrar movimiento - Sistema de Inventarios</title>
-</head>
-<body>
-    <h1>Registrar movimiento</h1>
+{% extends "base.html" %}
 
-    <a href="{{ url_for('productos.listar') }}">← Volver a productos</a>
-    <br><br>
+{% block titulo %}Registrar movimiento - Sistema de Inventarios{% endblock %}
 
-    {% with messages = get_flashed_messages() %}
-        {% if messages %}
-            <ul>
-            {% for message in messages %}
-                <li>{{ message }}</li>
-            {% endfor %}
-            </ul>
-        {% endif %}
-    {% endwith %}
+{% block contenido %}
 
-    {% if productos|length == 0 %}
-        <p>Primero necesitas agregar al menos un producto.</p>
-    {% else %}
+<div class="d-flex align-items-center gap-3 mb-4">
+    <a href="{{ url_for('productos.listar') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <h2 class="fw-bold mb-0">Registrar movimiento</h2>
+</div>
+
+{% if productos|length == 0 %}
+    <div class="tarjeta text-center py-5">
+        <i class="bi bi-box-seam fs-1 texto-secundario mb-3 d-block"></i>
+        <p class="texto-secundario mb-0">Primero necesitas agregar al menos un producto.</p>
+    </div>
+{% else %}
+
+<div class="tarjeta" style="max-width: 560px;">
     <form method="POST">
-    <label for="producto_id">Producto</label>
-    <input list="lista-productos" id="producto_input" name="producto_nombre" placeholder="Escribe para buscar..." autocomplete="off" required>
-    <datalist id="lista-productos">
-        {% for producto in productos %}
-        <option data-id="{{ producto.id }}" value="{{ producto.nombre }} (stock: {{ producto.cantidad }})">
-        {% endfor %}
-    </datalist>
-    <input type="hidden" id="producto_id" name="producto_id">   
+        <div class="mb-3">
+            <label for="producto_input" class="form-label">Producto</label>
+            <input list="lista-productos" id="producto_input" name="producto_nombre" class="form-control" placeholder="Escribe para buscar..." autocomplete="off" required>
+            <datalist id="lista-productos">
+                {% for producto in productos %}
+                <option data-id="{{ producto.id }}" value="{{ producto.nombre }} (stock: {{ producto.cantidad }})">
+                {% endfor %}
+            </datalist>
+            <input type="hidden" id="producto_id" name="producto_id">
+        </div>
 
-        <label for="tipo">Tipo de movimiento</label>
-        <select id="tipo" name="tipo" required>
-            <option value="entrada">Nuevo</option>
-            <option value="salida">Vendido</option>
-        </select>
-        <br><br>
+        <div class="mb-3">
+            <label for="tipo" class="form-label">Tipo de movimiento</label>
+            <select id="tipo" name="tipo" class="form-select" required>
+                <option value="entrada">Stock Nuevo</option>
+                <option value="salida">Stock Vendido</option>
+            </select>
+        </div>
 
-        <label for="cantidad">Cantidad</label>
-        <input type="number" id="cantidad" name="cantidad" min="1" required>
-        <br><br>
+        <div class="mb-3">
+            <label for="cantidad" class="form-label">Cantidad</label>
+            <input type="number" id="cantidad" name="cantidad" class="form-control" min="1" required>
+        </div>
 
-        <label for="nota">Nota (opcional)</label>
-        <input type="text" id="nota" name="nota" placeholder="Ej. Compra a proveedor">
-        <br><br>
+        <div class="mb-4">
+            <label for="nota" class="form-label">Nota <span class="texto-secundario">(opcional)</span></label>
+            <input type="text" id="nota" name="nota" class="form-control" placeholder="Ej. Compra a proveedor">
+        </div>
 
-        <button type="submit">Registrar</button>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-negro">
+                <i class="bi bi-check-lg me-1"></i>Registrar
+            </button>
+            <a href="{{ url_for('productos.listar') }}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
     </form>
-    {% endif %}
+</div>
+
+{% endif %}
+
 <script>
     const inputProducto = document.getElementById('producto_input');
     const datalist = document.getElementById('lista-productos');
@@ -66,5 +74,5 @@
         });
     });
 </script>
-</body>
-</html>
+
+{% endblock %}

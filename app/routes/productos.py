@@ -11,13 +11,12 @@ productos_bp = Blueprint('productos', __name__)
 def listar():
     usuario_id = session['usuario_id']
 
-    negocio = supabase.table('negocios').select('id').eq('propietario_id', usuario_id).single().execute()
+    negocio = supabase.table('negocios').select('*').eq('propietario_id', usuario_id).single().execute()
     negocio_id = negocio.data['id']
 
     productos = supabase.table('productos').select('*').eq('negocio_id', negocio_id).order('nombre').execute()
 
-    return render_template('productos/listar.html', productos=productos.data)
-
+    return render_template('productos/listar.html', productos=productos.data, negocio=negocio.data)
 
 @productos_bp.route('/productos/nuevo', methods=['GET', 'POST'])
 @login_requerido

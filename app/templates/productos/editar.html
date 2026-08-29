@@ -1,48 +1,51 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Editar producto - Sistema de Inventarios</title>
-</head>
-<body>
-    <h1>Editar producto</h1>
+{% extends "base.html" %}
 
-    <a href="{{ url_for('productos.listar') }}">← Volver a productos</a>
-    <br><br>
+{% block titulo %}Editar producto - Sistema de Inventarios{% endblock %}
 
-    {% with messages = get_flashed_messages() %}
-        {% if messages %}
-            <ul>
-            {% for message in messages %}
-                <li>{{ message }}</li>
-            {% endfor %}
-            </ul>
-        {% endif %}
-    {% endwith %}
+{% block contenido %}
 
+<div class="d-flex align-items-center gap-3 mb-4">
+    <a href="{{ url_for('productos.listar') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <h2 class="fw-bold mb-0">Editar producto</h2>
+</div>
+
+<div class="tarjeta" style="max-width: 560px;">
     <form method="POST">
-        <label for="nombre">Nombre del producto</label>
-        <input type="text" id="nombre" name="nombre" value="{{ producto.nombre }}" required>
-        <br><br>
+        <div class="mb-3">
+            <label for="nombre" class="form-label">Nombre del producto</label>
+            <input type="text" id="nombre" name="nombre" class="form-control" value="{{ producto.nombre }}" required>
+        </div>
 
-        <label for="codigo_barras">Código de barras</label>
-        <input type="text" id="codigo_barras" name="codigo_barras" value="{{ producto.codigo_barras or '' }}">
-        <br><br>
-        
-        <label for="costo">Costo</label>
-        <input type="number" id="costo" name="costo" step="0.01" min="0" value="{{ producto.costo }}">
-        <br><br>
+        <div class="mb-3">
+            <label for="codigo_barras" class="form-label">Código de barras</label>
+            <input type="text" id="codigo_barras" name="codigo_barras" class="form-control" value="{{ producto.codigo_barras or '' }}">
+        </div>
 
-        <label for="precio">Precio de venta</label>
-        <input type="number" id="precio" name="precio" step="0.01" min="0" value="{{ producto.precio }}" required>
-        <br><br>
+        <div class="row g-3 mb-3">
+            <div class="col-6">
+                <label for="costo" class="form-label">Costo</label>
+                <input type="number" id="costo" name="costo" class="form-control" step="0.01" min="0" value="{{ producto.costo }}">
+            </div>
+            <div class="col-6">
+                <label for="precio" class="form-label">Precio de venta</label>
+                <input type="number" id="precio" name="precio" class="form-control" step="0.01" min="0" value="{{ producto.precio }}" required>
+            </div>
+        </div>
 
-        <label for="cantidad">Cantidad</label>
-        <input type="number" id="cantidad" name="cantidad" min="0" value="{{ producto.cantidad }}">
-        <br><br>
+        <div class="mb-4">
+            <label for="cantidad" class="form-label">Cantidad</label>
+            <input type="number" id="cantidad" name="cantidad" class="form-control" min="0" value="{{ producto.cantidad }}">
+        </div>
 
-        <button type="submit">Guardar cambios</button>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-negro">
+                <i class="bi bi-check-lg me-1"></i>Guardar cambios
+            </button>
+            <a href="{{ url_for('productos.listar') }}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
     </form>
-</body>
-</html>
+</div>
+
+{% endblock %}
