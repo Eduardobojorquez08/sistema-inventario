@@ -50,6 +50,23 @@ def home():
     etiquetas_grafica = list(ventas_por_dia.keys())
     valores_grafica = list(ventas_por_dia.values())
 
+    # --- Top 5 productos más vendidos (últimos 30 días, independiente del filtro de la gráfica) ---
+    hace_30_dias = (datetime.now() - timedelta(days=30)).isoformat()
+
+    ventas_recientes = supabase.table('movimientos') \
+        .select('cantidad, productos(nombre)') \
+        .eq('negocio_id', negocio_id) \
+        .eq('tipo', 'salida') \
+        .gte('created_at', hace_30_dias) \
+        .execute()
+
+    conteo_por_producto = {}
+    for mov in ventas_recientes.data:
+        nombre = mov['productos']['nombre'] if mov.get('productos') else 'Producto eliminado'
+        conteo_por_producto[nombre] = conteo_por_producto.get(nombre, 0) + mov['cantidad']
+
+    top_vendidos = sorted(conteo_por_producto.items(), key=lambda x: x[1], reverse=True)[:5]
+
     return render_template(
         'home.html',
         negocio=negocio_data,
@@ -59,5 +76,6 @@ def home():
         etiquetas_grafica=etiquetas_grafica,
         valores_grafica=valores_grafica,
         fecha_inicio_input=fecha_inicio.strftime('%Y-%m-%d'),
-        fecha_fin_input=fecha_fin.strftime('%Y-%m-%d')
+        fecha_fin_input=fecha_fin.strftime('%Y-%m-%d'),
+        top_vendidos=top_vendidos
     )
