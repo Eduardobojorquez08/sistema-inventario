@@ -6,50 +6,60 @@
 
 <h2 class="fw-bold mb-4">{{ negocio.nombre }}</h2>
 
-<div class="row g-3 mb-4">
-    <div class="col-12 col-md-4">
-        <div class="tarjeta">
-            <div class="d-flex justify-content-between align-items-start mb-3">
-                <div class="texto-secundario small">Total de productos</div>
-                <div class="badge-icono azul"><i class="bi bi-box-seam"></i></div>
+<div class="row g-3 mb-3">
+    <div class="col-12 col-lg-8">
+        <div class="tarjeta-hero h-100">
+            <div style="position: relative; z-index: 1;">
+                <div class="texto-hero-secundario small mb-2">Valor del inventario</div>
+                <div class="display-6 fw-bold mb-1">${{ "%.2f"|format(valor_inventario) }}</div>
+                <div class="texto-hero-secundario small mb-4">{{ total_productos }} productos en stock</div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ url_for('productos.listar') }}" class="btn btn-hero-light btn-sm">
+                        <i class="bi bi-box-seam me-1"></i>Ver productos
+                    </a>
+                    <a href="{{ url_for('productos.nuevo_movimiento') }}" class="btn btn-hero-dark btn-sm">
+                        <i class="bi bi-arrow-left-right me-1"></i>Registrar movimiento
+                    </a>
+                </div>
             </div>
-            <div class="fs-2 fw-bold">{{ total_productos }}</div>
         </div>
     </div>
-    <div class="col-12 col-md-4">
-        <div class="tarjeta-oscura">
-            <div class="d-flex justify-content-between align-items-start mb-3" style="position: relative; z-index: 1;">
-                <div class="texto-secundario small">Valor del inventario</div>
-                <div class="badge-icono verde" style="position: relative; z-index: 1;"><i class="bi bi-cash-stack"></i></div>
+
+    <div class="col-12 col-lg-4">
+        <div class="d-flex flex-column gap-3 h-100">
+            <div class="tarjeta flex-grow-1">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div class="texto-secundario small">Total de productos</div>
+                    <div class="badge-icono azul"><i class="bi bi-box-seam"></i></div>
+                </div>
+                <div class="fs-3 fw-bold">{{ total_productos }}</div>
             </div>
-            <div class="fs-2 fw-bold" style="position: relative; z-index: 1;">${{ "%.2f"|format(valor_inventario) }}</div>
-        </div>
-    </div>
-    <div class="col-12 col-md-4">
-        <div class="tarjeta">
-            <div class="d-flex justify-content-between align-items-start mb-3">
-                {% if productos_stock_bajo|length > 0 %}
-                    <div class="texto-secundario small">Stock bajo</div>
-                    <div class="badge-icono rojo"><i class="bi bi-exclamation-triangle"></i></div>
-                {% else %}
-                    <div class="texto-secundario small">Stock en buen nivel</div>
-                    <div class="badge-icono verde"><i class="bi bi-check-circle"></i></div>
-                {% endif %}
-            </div>
-            <div class="fs-2 fw-bold d-flex align-items-center">
-                {{ productos_stock_bajo|length }}
-                {% if productos_stock_bajo|length > 0 %}
-                    <span class="punto-estado punto-bajo ms-2"></span>
-                {% else %}
-                    <span class="punto-estado punto-bien ms-2"></span>
-                {% endif %}
+            <div class="tarjeta flex-grow-1">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    {% if productos_stock_bajo|length > 0 %}
+                        <div class="texto-secundario small">Stock bajo</div>
+                        <div class="badge-icono rojo"><i class="bi bi-exclamation-triangle"></i></div>
+                    {% else %}
+                        <div class="texto-secundario small">Stock en buen nivel</div>
+                        <div class="badge-icono verde"><i class="bi bi-check-circle"></i></div>
+                    {% endif %}
+                </div>
+                <div class="fs-3 fw-bold d-flex align-items-center">
+                    {{ productos_stock_bajo|length }}
+                    {% if productos_stock_bajo|length > 0 %}
+                        <span class="punto-estado punto-bajo ms-2"></span>
+                    {% else %}
+                        <span class="punto-estado punto-bien ms-2"></span>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </div>
 </div>
 
 {% if productos_stock_bajo|length > 0 %}
-<div class="tarjeta mb-4">
+<div class="tarjeta mb-3">
     <div class="fw-bold mb-3">Productos con stock bajo</div>
     {% for producto in productos_stock_bajo %}
     <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
@@ -63,9 +73,9 @@
 </div>
 {% endif %}
 
-<div class="row">
-    <div class="col-12">
-        <div class="tarjeta-oscura">
+<div class="row g-3">
+    <div class="col-12 col-lg-8">
+        <div class="tarjeta-oscura h-100">
             <div class="d-flex justify-content-between align-items-center flex-wrap mb-3" style="position: relative; z-index: 1;">
                 <div class="fw-bold">Ventas</div>
                 <div class="texto-secundario small">{{ fecha_inicio_input }} a {{ fecha_fin_input }}</div>
@@ -88,6 +98,30 @@
             <div style="height: 280px; position: relative; z-index: 1;">
                 <canvas id="graficaVentas"></canvas>
             </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="tarjeta h-100">
+            <div class="fw-bold">Top 5 más vendidos</div>
+            <div class="texto-secundario small mb-3">Últimos 30 días</div>
+
+            {% if top_vendidos|length == 0 %}
+                <div class="text-center py-4">
+                    <i class="bi bi-graph-up fs-2 texto-secundario mb-2 d-block"></i>
+                    <p class="texto-secundario small mb-0">Sin ventas en este periodo.</p>
+                </div>
+            {% else %}
+                {% for nombre, piezas in top_vendidos %}
+                <div class="d-flex align-items-center gap-2 py-2 {% if not loop.last %}border-bottom{% endif %}">
+                    <div class="badge-icono {{ 'azul' if loop.index == 1 else 'morado' if loop.index == 2 else 'verde' if loop.index == 3 else 'amber' }}" style="width: 26px; height: 26px; font-size: 11px; font-weight: 700; flex-shrink: 0;">
+                        {{ loop.index }}
+                    </div>
+                    <div class="flex-grow-1 text-truncate small fw-semibold">{{ nombre }}</div>
+                    <div class="texto-secundario small text-nowrap">{{ piezas }} pzas</div>
+                </div>
+                {% endfor %}
+            {% endif %}
         </div>
     </div>
 </div>
@@ -149,43 +183,5 @@
         }
     });
 </script>
-
-<div class="row mt-4">
-    <div class="col-12">
-        <div class="tarjeta p-0">
-            <div class="p-4 pb-0">
-                <div class="fw-bold">Top 5 más vendidos</div>
-                <div class="texto-secundario small">Últimos 30 días</div>
-            </div>
-
-            {% if top_vendidos|length == 0 %}
-                <div class="text-center py-5">
-                    <i class="bi bi-graph-up fs-1 texto-secundario mb-3 d-block"></i>
-                    <p class="texto-secundario mb-0">Todavía no hay ventas registradas en este periodo.</p>
-                </div>
-            {% else %}
-                <div class="p-4 pt-3">
-                    {% set max_vendido = top_vendidos[0][1] %}
-                    {% for nombre, piezas in top_vendidos %}
-                    <div class="d-flex align-items-center gap-3 py-2">
-                        <div class="badge-icono {{ 'azul' if loop.index == 1 else 'morado' if loop.index == 2 else 'verde' if loop.index == 3 else 'amber' }}" style="font-size: 12px; font-weight: 700;">
-                            {{ loop.index }}
-                        </div>
-                        <div class="flex-grow-1">
-                            <div class="d-flex justify-content-between mb-1">
-                                <span class="fw-semibold">{{ nombre }}</span>
-                                <span class="texto-secundario small">{{ piezas }} pzas</span>
-                            </div>
-                            <div style="height: 6px; background: var(--color-superficie-2); border-radius: 10px; overflow: hidden;">
-                                <div style="height: 100%; width: {{ (piezas / max_vendido * 100)|round(0, 'floor') }}%; background: var(--color-azul); border-radius: 10px;"></div>
-                            </div>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-        </div>
-    </div>
-</div>
 
 {% endblock %}

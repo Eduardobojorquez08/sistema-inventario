@@ -170,6 +170,46 @@ a { color: inherit; }
 .badge-icono.amber  { background: var(--color-amarillo-dim);color: var(--color-amarillo); }
 .badge-icono.morado { background: var(--color-morado-dim);  color: var(--color-morado); }
 
+/* Tarjeta hero (dashboard) */
+.tarjeta-hero {
+  background: var(--color-superficie-2);
+  border: 1px solid var(--color-borde);
+  border-radius: 16px;
+  padding: 28px;
+  color: var(--color-texto);
+  position: relative;
+  overflow: hidden;
+}
+.tarjeta-hero::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  right: -10%;
+  width: 240px;
+  height: 240px;
+  background: radial-gradient(circle, var(--color-azul-dim), transparent 70%);
+  pointer-events: none;
+}
+.tarjeta-hero .texto-hero-secundario {
+  color: var(--color-texto-secundario) !important;
+}
+.btn-hero-light {
+  background: var(--color-azul);
+  color: #fff;
+  border: none;
+  font-weight: 600;
+  border-radius: 10px;
+}
+.btn-hero-light:hover { background: #4776D6; color: #fff; }
+.btn-hero-dark {
+  background: transparent;
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde);
+  font-weight: 600;
+  border-radius: 10px;
+}
+.btn-hero-dark:hover { background: var(--color-superficie); color: var(--color-texto); }
+
 /* Pastilla de variación (▲ / ▼) */
 .delta {
   font-size: 11px;
