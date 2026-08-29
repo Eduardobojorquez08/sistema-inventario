@@ -48,6 +48,7 @@
                         <th class="texto-secundario small fw-normal">Costo</th>
                         <th class="texto-secundario small fw-normal">Precio</th>
                         <th class="texto-secundario small fw-normal">Cantidad</th>
+                        <th class="texto-secundario small fw-normal">Proveedor</th>
                         <th class="texto-secundario small fw-normal text-end pe-4">Acciones</th>
                     </tr>
                 </thead>
@@ -67,6 +68,13 @@
                                     <span class="etiqueta-estado bien"><span class="punto-estado punto-bien"></span>Bien</span>
                                 {% endif %}
                             </div>
+                        </td>
+                        <td class="texto-secundario">
+                            {% if producto.proveedores %}
+                                {{ producto.proveedores.nombre }}
+                            {% else %}
+                                —
+                            {% endif %}
                         </td>
                         <td class="text-end pe-4">
                             <a href="{{ url_for('productos.editar', producto_id=producto.id) }}" class="btn btn-outline-secondary btn-sm">

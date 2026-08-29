@@ -6,8 +6,6 @@ from io import BytesIO
 from datetime import datetime, timedelta
 
 
-
-
 productos_bp = Blueprint('productos', __name__)
 
 @productos_bp.route('/productos')
@@ -18,7 +16,7 @@ def listar():
     negocio = supabase.table('negocios').select('*').eq('propietario_id', usuario_id).single().execute()
     negocio_id = negocio.data['id']
 
-    productos = supabase.table('productos').select('*').eq('negocio_id', negocio_id).order('nombre').execute()
+    productos = supabase.table('productos').select('*, proveedores(nombre)').eq('negocio_id', negocio_id).order('nombre').execute()
 
     return render_template('productos/listar.html', productos=productos.data, negocio=negocio.data)
 
@@ -36,6 +34,7 @@ def nuevo():
         costo = request.form.get('costo') or 0
         precio = request.form.get('precio')
         cantidad = request.form.get('cantidad') or 0
+        proveedor_id = request.form.get('proveedor_id') or None
 
         try:
             supabase.table('productos').insert({
@@ -44,7 +43,8 @@ def nuevo():
                 "codigo_barras": codigo_barras,
                 "costo": costo,
                 "precio": precio,
-                "cantidad": cantidad
+                "cantidad": cantidad,
+                "proveedor_id": proveedor_id
             }).execute()
 
             flash('Producto agregado correctamente')
@@ -54,17 +54,25 @@ def nuevo():
             flash(f'Error al agregar producto: {str(e)}')
             return redirect(url_for('productos.nuevo'))
 
-    return render_template('productos/nuevo.html')
+    proveedores = supabase.table('proveedores').select('*').eq('negocio_id', negocio_id).order('nombre').execute()
+    return render_template('productos/nuevo.html', proveedores=proveedores.data)
+
 
 @productos_bp.route('/productos/editar/<producto_id>', methods=['GET', 'POST'])
 @login_requerido
 def editar(producto_id):
+    usuario_id = session['usuario_id']
+
+    negocio = supabase.table('negocios').select('id').eq('propietario_id', usuario_id).single().execute()
+    negocio_id = negocio.data['id']
+
     if request.method == 'POST':
         nombre = request.form.get('nombre')
         codigo_barras = request.form.get('codigo_barras') or None
         costo = request.form.get('costo') or 0
         precio = request.form.get('precio')
         cantidad = request.form.get('cantidad') or 0
+        proveedor_id = request.form.get('proveedor_id') or None
 
         try:
             supabase.table('productos').update({
@@ -72,7 +80,8 @@ def editar(producto_id):
                 "codigo_barras": codigo_barras,
                 "costo": costo,
                 "precio": precio,
-                "cantidad": cantidad
+                "cantidad": cantidad,
+                "proveedor_id": proveedor_id
             }).eq('id', producto_id).execute()
 
             flash('Producto actualizado correctamente')
@@ -83,7 +92,9 @@ def editar(producto_id):
             return redirect(url_for('productos.editar', producto_id=producto_id))
 
     producto = supabase.table('productos').select('*').eq('id', producto_id).single().execute()
-    return render_template('productos/editar.html', producto=producto.data)
+    proveedores = supabase.table('proveedores').select('*').eq('negocio_id', negocio_id).order('nombre').execute()
+    return render_template('productos/editar.html', producto=producto.data, proveedores=proveedores.data)
+
 
 @productos_bp.route('/productos/eliminar/<producto_id>', methods=['POST'])
 @login_requerido
@@ -95,6 +106,7 @@ def eliminar(producto_id):
         flash(f'Error al eliminar: {str(e)}')
 
     return redirect(url_for('productos.listar'))
+
 
 @productos_bp.route('/movimientos/nuevo', methods=['GET', 'POST'])
 @login_requerido
@@ -116,11 +128,11 @@ def nuevo_movimiento():
         nota = request.form.get('nota')
 
         try:
-            # obtener la cantidad actual del producto
+
             producto = supabase.table('productos').select('cantidad').eq('id', producto_id).single().execute()
             cantidad_actual = producto.data['cantidad']
 
-            # calcular la nueva cantidad
+
             if tipo == 'entrada':
                 nueva_cantidad = cantidad_actual + cantidad
             else:
@@ -129,7 +141,7 @@ def nuevo_movimiento():
                     flash('No hay suficiente stock para esta salida')
                     return redirect(url_for('productos.nuevo_movimiento'))
 
-            # registrar el movimiento
+
             supabase.table('movimientos').insert({
                 "producto_id": producto_id,
                 "negocio_id": negocio_id,
@@ -138,7 +150,7 @@ def nuevo_movimiento():
                 "nota": nota
             }).execute()
 
-            # actualizar la cantidad del producto
+
             supabase.table('productos').update({
                 "cantidad": nueva_cantidad
             }).eq('id', producto_id).execute()
@@ -163,12 +175,12 @@ def exportar():
 
     productos = supabase.table('productos').select('*').eq('negocio_id', negocio_id).order('nombre').execute()
 
-    
+
     libro = openpyxl.Workbook()
     hoja = libro.active
     hoja.title = "Productos"
 
-  
+
     hoja.append(["Nombre", "Costo", "Precio", "Cantidad"])
 
 

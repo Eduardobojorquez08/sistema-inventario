@@ -39,6 +39,16 @@
             <input type="number" id="cantidad" name="cantidad" class="form-control" min="0">
         </div>
 
+        <div class="mb-4">
+            <label for="proveedor_id" class="form-label">Proveedor <span class="texto-secundario">(opcional)</span></label>
+            <select id="proveedor_id" name="proveedor_id" class="form-select">
+                <option value="">— Sin proveedor —</option>
+                {% for proveedor in proveedores %}
+                <option value="{{ proveedor.id }}">{{ proveedor.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
         <div class="d-flex gap-2">
             <button type="submit" class="btn btn-negro">
                 <i class="bi bi-check-lg me-1"></i>Guardar producto
