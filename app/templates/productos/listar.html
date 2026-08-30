@@ -83,7 +83,7 @@
                             <a href="{{ url_for('productos.editar', producto_id=producto.id) }}" class="btn btn-outline-secondary btn-sm">
                                 <i class="bi bi-pencil"></i>
                             </a>
-                            <form method="POST" action="{{ url_for('productos.eliminar', producto_id=producto.id) }}" class="d-inline" onsubmit="return confirm('¿Seguro que quieres eliminar este producto?');">
+                            <form method="POST" action="{{ url_for('productos.eliminar', producto_id=producto.id) }}" class="d-inline" onsubmit="return confirm('¿Seguro que quieres archivar este producto?');">
                                 <button type="submit" class="btn btn-outline-danger btn-sm">
                                     <i class="bi bi-trash"></i>
                                 </button>

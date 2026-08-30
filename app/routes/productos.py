@@ -18,7 +18,7 @@ def listar():
     negocio = supabase.table('negocios').select('*').eq('propietario_id', usuario_id).single().execute()
     negocio_id = negocio.data['id']
 
-    productos = supabase.table('productos').select('*, proveedores(nombre)').eq('negocio_id', negocio_id).order('nombre').execute()
+    productos = supabase.table('productos').select('*, proveedores(nombre)').eq('negocio_id', negocio_id).eq('activo', True).order('nombre').execute()
 
     return render_template('productos/listar.html', productos=productos.data, negocio=negocio.data)
 
@@ -102,10 +102,10 @@ def editar(producto_id):
 @login_requerido
 def eliminar(producto_id):
     try:
-        supabase.table('productos').delete().eq('id', producto_id).execute()
-        flash('Producto eliminado correctamente')
+        supabase.table('productos').update({"activo": False}).eq('id', producto_id).execute()
+        flash('Producto archivado correctamente')
     except Exception as e:
-        flash(f'Error al eliminar: {str(e)}')
+        flash(f'Error al archivar: {str(e)}')
 
     return redirect(url_for('productos.listar'))
 
@@ -175,7 +175,7 @@ def exportar():
     negocio = supabase.table('negocios').select('id').eq('propietario_id', usuario_id).single().execute()
     negocio_id = negocio.data['id']
 
-    productos = supabase.table('productos').select('*').eq('negocio_id', negocio_id).order('nombre').execute()
+    productos = supabase.table('productos').select('*, proveedores(nombre)').eq('negocio_id', negocio_id).eq('activo', True).order('nombre').execute()
 
 
     libro = openpyxl.Workbook()
@@ -183,15 +183,18 @@ def exportar():
     hoja.title = "Productos"
 
 
-    hoja.append(["Nombre", "Costo", "Precio", "Cantidad"])
+    hoja.append(["Nombre", "Código de barras", "Costo", "Precio", "Cantidad", "Proveedor"])
 
 
     for producto in productos.data:
+        proveedor_nombre = producto['proveedores']['nombre'] if producto.get('proveedores') else '—'
         hoja.append([
             producto['nombre'],
+            producto['codigo_barras'] or '—',
             producto['costo'],
             producto['precio'],
-            producto['cantidad']
+            producto['cantidad'],
+            proveedor_nombre
         ])
 
     archivo_en_memoria = BytesIO()

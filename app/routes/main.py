@@ -15,7 +15,7 @@ def home():
     negocio_id = negocio_data['id']
     umbral = negocio_data['umbral_stock_bajo']
 
-    productos = supabase.table('productos').select('*').eq('negocio_id', negocio_id).execute()
+    productos = supabase.table('productos').select('*').eq('negocio_id', negocio_id).eq('activo', True).execute()
     lista_productos = productos.data
 
     total_productos = len(lista_productos)
