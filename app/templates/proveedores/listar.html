@@ -32,11 +32,11 @@
                 <tbody>
                     {% for proveedor in proveedores %}
                     <tr>
-                        <td class="ps-4 fw-semibold">{{ proveedor.nombre }}</td>
-                        <td class="texto-secundario">{{ proveedor.telefono or '—' }}</td>
-                        <td class="texto-secundario">{{ proveedor.email or '—' }}</td>
-                        <td class="texto-secundario">{{ proveedor.nota or '—' }}</td>
-                        <td class="text-end pe-4">
+                        <td class="ps-4 fw-semibold" data-label="Nombre">{{ proveedor.nombre }}</td>
+                        <td class="texto-secundario" data-label="Teléfono">{{ proveedor.telefono or '—' }}</td>
+                        <td class="texto-secundario" data-label="Email">{{ proveedor.email or '—' }}</td>
+                        <td class="texto-secundario" data-label="Nota">{{ proveedor.nota or '—' }}</td>
+                        <td class="text-end pe-4" data-label="Acciones">
                             <a href="{{ url_for('proveedores.editar', proveedor_id=proveedor.id) }}" class="btn btn-outline-secondary btn-sm">
                                 <i class="bi bi-pencil"></i>
                             </a>

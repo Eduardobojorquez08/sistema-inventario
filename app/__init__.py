@@ -2,12 +2,13 @@ from flask import Flask
 from datetime import timedelta
 from app.routes.configuracion import configuracion_bp
 from app.routes.proveedores import proveedores_bp
-
+import os
 
 def create_app():
     app = Flask(__name__)
-    app.config['SECRET_KEY'] = 'clave-temporal-cambiar-despues'
+    app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'clave-temporal-cambiar-despues')
     app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=30)
+    ...
 
     from app.routes.main import main_bp
     from app.routes.auth import auth_bp

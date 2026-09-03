@@ -55,11 +55,11 @@
                 <tbody>
                     {% for producto in productos %}
                     <tr>
-                        <td class="ps-4 fw-semibold">{{ producto.nombre }}</td>
-                        <td class="texto-secundario">{{ producto.codigo_barras or '—' }}</td>
-                        <td>${{ producto.costo }}</td>
-                        <td>${{ producto.precio }}</td>
-                        <td>
+                        <td class="ps-4 fw-semibold" data-label="Nombre">{{ producto.nombre }}</td>
+                        <td class="texto-secundario" data-label="Código de barras">{{ producto.codigo_barras or '—' }}</td>
+                        <td data-label="Costo">${{ producto.costo }}</td>
+                        <td data-label="Precio">${{ producto.precio }}</td>
+                        <td data-label="Cantidad">
                             <div class="d-flex align-items-center gap-2">
                                 <span class="fw-semibold">{{ producto.cantidad }}</span>
                                 {% if producto.cantidad <= negocio.umbral_stock_bajo %}
@@ -69,14 +69,14 @@
                                 {% endif %}
                             </div>
                         </td>
-                        <td class="texto-secundario">
+                        <td class="texto-secundario" data-label="Proveedor">
                             {% if producto.proveedores %}
                                 {{ producto.proveedores.nombre }}
                             {% else %}
                                 —
                             {% endif %}
                         </td>
-                        <td class="text-end pe-4">
+                        <td class="text-end pe-4" data-label="Acciones">
                             <a href="{{ url_for('productos.etiqueta', producto_id=producto.id) }}" class="btn btn-outline-secondary btn-sm">
                                 <i class="bi bi-upc"></i>
                             </a>
