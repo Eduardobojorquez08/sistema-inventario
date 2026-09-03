@@ -29,5 +29,18 @@ def login_requerido(f):
             flash('Tu sesión expiró, inicia sesión de nuevo')
             return redirect(url_for('auth.login'))
 
+        # Chequear si el negocio está activo
+        usuario_id = session['usuario_id']
+        try:
+            negocio = supabase.table('negocios').select('activo').eq('propietario_id', usuario_id).single().execute()
+            
+            if not negocio.data.get('activo', False):
+                flash('Tu suscripción ha vencido. Contacta al soporte para reactivar tu cuenta.')
+                session.clear()
+                return redirect(url_for('auth.login'))
+        except Exception:
+            # Si hay error al chequear negocio, dejar pasar (puede ser que la cuenta esté siendo creada)
+            pass
+
         return f(*args, **kwargs)
     return decorada

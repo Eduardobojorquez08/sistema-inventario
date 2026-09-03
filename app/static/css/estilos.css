@@ -310,6 +310,17 @@ a { color: inherit; }
   background-color: var(--color-superficie-2);
   color: var(--color-texto);
 }
+
+/* Tablas responsivas en celular */
+@media (max-width: 768px) {
+  .table {
+    font-size: 13px;
+  }
+  .table th,
+  .table td {
+    padding: 8px 4px !important;
+  }
+}
 .border-bottom {
   border-color: var(--color-borde) !important;
 }
